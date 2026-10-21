@@ -13,21 +13,6 @@
 
   <div class="form-group row">
 
-    <!-- TRIP TYPE -->
-    <div class="col-md-4 mb-3">
-      <label>Type <span class="text-danger">*</span></label>
-      <select
-        class="form-control"
-        formControlName="trip_type"
-        [class.is-invalid]="f.trip_type.invalid && (isSubmitted || f.trip_type.dirty)">
-        <option value="">Select</option>
-        <option value="Airport">Airport</option>
-        <option value="Local">Local</option>
-        <option value="Outstation">Outstation</option>
-      </select>
-      <div class="invalid-feedback">Type is required</div>
-    </div>
-
     <!-- VEHICLE TYPE -->
     <div class="col-md-4 mb-3">
       <label>Vehicle Type <span class="text-danger">*</span></label>
@@ -386,14 +371,14 @@
 
             <!-- LOADER -->
             <tr *ngIf="searchSpin">
-              <td colspan="14" class="text-center">
+              <td [attr.colspan]="displayColumn.length" class="text-center">
                 <mat-spinner [diameter]="30"></mat-spinner>
               </td>
             </tr>
 
             <!-- NO DATA -->
             <tr *ngIf="!searchSpin && !filteredVehicleMasterDataList.length">
-              <td colspan="14" class="text-center text-muted">
+              <td [attr.colspan]="displayColumn.length" class="text-center text-muted">
                 No Data Found!
               </td>
             </tr>
@@ -419,7 +404,6 @@
                 >
                 </mat-slide-toggle>
               </td>
-              <td>{{item.trip_type}}</td>
 <td>{{ item.city_name }}</td>
               <!-- VEHICLE NAME -->
               <td>{{ item.vehicle_name }}</td>

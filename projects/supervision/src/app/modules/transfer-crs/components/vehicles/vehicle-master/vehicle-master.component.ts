@@ -44,7 +44,6 @@ isSubmitted
 displayColumn = [
   'Sl.No',
   'Status',
-  'Trip Type',
   'City',
   'Vehicle Name',
   'Vehicle Type',
@@ -307,7 +306,6 @@ getCityListByCountry(
 
   createForm() {
     this.addUpdateVehcleForm = this.fb.group({
-      trip_type: ['', Validators.required],
       vehicle_reg_no: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9 ]+$/)]],
       vehicle_type: ['', [Validators.required]],
       vehicle_name: ['', [Validators.required,Validators.pattern('^[a-zA-Z0-9 ]+$')]],
@@ -365,7 +363,6 @@ onVehicleMasterSave() {
     formData.append('features', JSON.stringify(features));
   formData.append('vehicle_id', this.f.vehicle_type.value);
   formData.append('vehicle_type', this.f.vehicle_type.value);
-  formData.append('trip_type', this.f.trip_type.value);
     formData.append('vehicle_reg_no', this.f.vehicle_reg_no.value);
   formData.append('driver_id', this.f.driver_id.value);
   formData.append('vehicle_name', this.f.vehicle_name.value);
@@ -423,7 +420,6 @@ upateVehicleMaster() {
   const formData = new FormData();
   formData.append('vehicle_id', this.f.vehicle_type.value);
   formData.append('vehicle_type', this.f.vehicle_type.value);
-  formData.append('trip_type', this.f.trip_type.value);
   formData.append('vehicle_reg_no', this.f.vehicle_reg_no.value);
   formData.append('driver_id', this.f.driver_id.value);
   formData.append('vehicle_name', this.f.vehicle_name.value);
@@ -483,7 +479,6 @@ const selectedAmenities = this.carAmenityList.filter(a =>
   features.vehicle.includes(a.amenties)
 );
   this.addUpdateVehcleForm.patchValue({
-    trip_type: v.trip_type,
     vehicle_reg_no: v.vehicle_reg_no,
     vehicle_type: v.vehicle_type,
     vehicle_name: v.vehicle_name,

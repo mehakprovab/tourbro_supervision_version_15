@@ -7,13 +7,12 @@
     <form [formGroup]="pricingForm" (ngSubmit)="onSubmit()">
 
         <div class="row">
-
             <!-- ================= OPERATOR ================= -->
             <div class="col-md-4 mb-3 pr-0">
 
                 <label>Operator Name</label>
 
-                <select class="form-control" formControlName="operator_name">
+                <select class="form-control" formControlName="operator_name" (change)="onOperatorChange()">
 
                     <option value="">Select Operator</option>
 
@@ -25,6 +24,27 @@
 
                 <small class="text-danger" *ngIf="submitted && pricingForm.get('operator_name')?.errors?.required">
                     Operator is required
+                </small>
+
+            </div>
+
+            <!-- ================= Schedule ================= -->
+            <div class="col-md-4 mb-3 pr-0">
+
+                <label>Schedule</label>
+
+                <select class="form-control" formControlName="schedule" (change)="onScheduleChange()">
+
+                    <option value="">Select Schedule</option>
+
+                    <option *ngFor="let sch of schedulesList" [value]="sch.id">
+                        {{ (sch.from_date | date:'dd MMM yyyy') || 'Not set' }} to {{ (sch.to_date | date:'dd MMM yyyy') || 'Not set' }} | Departure: {{ sch.departure_time || 'Not set' }} - Arrival: {{ sch.arrival_time || 'Not set' }}
+                    </option>
+
+                </select>
+
+                <small class="text-danger" *ngIf="submitted && pricingForm.get('schedule')?.errors?.required">
+                    Schedule is required
                 </small>
 
             </div>
@@ -51,7 +71,7 @@
             </div>
 
             <!-- ================= BASE FARE ================= -->
-            <div class="col-md-4 mb-3 pl-0">
+            <div class="col-md-4 mb-3 pr-0">
 
                 <label>Base Fare</label>
 
@@ -98,7 +118,7 @@
             </div>
 
             <!-- ================= EFFECTIVE TO ================= -->
-            <div class="col-md-4 mb-3 pl-0">
+            <div class="col-md-4 mb-3 pr-0">
 
                 <label>Effective To</label>
 
@@ -127,7 +147,7 @@
         <!-- ================= BUTTONS ================= -->
         <div class="text-left btncontainer">
 
-            <button type="submit" class="btn btn-primary mr-2">
+            <button type="submit" class="btn btn-primary mr-2" [disabled]="schedulesLoading">
                 {{ isEdit ? 'Update' : 'Save' }}
             </button>
 

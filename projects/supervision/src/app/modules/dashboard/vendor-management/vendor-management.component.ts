@@ -234,55 +234,84 @@ export class VendorManagementComponent implements OnInit, OnChanges {
         }));
     }
 
-    extractDashboardValue(source: any, keys: string[]): any {
-        const value = this.findDashboardValue(source, keys);
-        return value !== undefined && value !== null && value !== '' ? value : 0;
-    }
+extractDashboardValue(source: any, keys: string[]): number {
+    const value = this.findDashboardValue(source, keys);
+    return this.toNumber(value);
+}
 
-    findDashboardValue(source: any, keys: string[]): any {
-        if (source === null || source === undefined) {
-            return undefined;
-        }
-
-        if (typeof source !== 'object') {
-            return source;
-        }
-
-        if (Array.isArray(source)) {
-            const values = source
-                .map(item => this.findDashboardValue(item, keys))
-                .filter(value => value !== undefined && value !== null && value !== '');
-            const numericValues = values.map(value => this.toNumber(value)).filter(value => !isNaN(value));
-            return numericValues.length ? numericValues.reduce((total, value) => total + value, 0) : values[0];
-        }
-
-        for (const key of keys) {
-            if (source[key] !== undefined && source[key] !== null) {
-                return typeof source[key] === 'object' ? this.findDashboardValue(source[key], keys) : source[key];
-            }
-        }
-
-        for (const value of Object.values(source)) {
-            const nestedValue = this.findDashboardValue(value, keys);
-            if (nestedValue !== undefined && nestedValue !== null && nestedValue !== '') {
-                return nestedValue;
-            }
-        }
-
+   findDashboardValue(source: any, keys: string[]): any {
+    if (source === null || source === undefined) {
         return undefined;
     }
 
-    toNumber(value: any): number {
-        if (typeof value === 'number') {
-            return value;
-        }
-
-        if (typeof value === 'string') {
-            return Number(value.replace(/,/g, ''));
-        }
-
-        return Number(value) || 0;
+    if (typeof source !== 'object') {
+        return undefined;
     }
+
+    if (Array.isArray(source)) {
+        const values = source
+            .map(item => this.findDashboardValue(item, keys))
+            .filter(value => value !== undefined && value !== null && value !== '');
+
+        return values.length
+            ? values.reduce((total, value) => total + this.toNumber(value), 0)
+            : undefined;
+    }
+
+    for (const key of keys) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) {
+            const value = source[key];
+
+            if (value !== null && value !== undefined && value !== '') {
+                if (typeof value !== 'object') {
+                    const numericValue = this.toNumber(value);
+
+                    if (typeof value === 'number' ||
+                        (typeof value === 'string' && value.trim() !== '' &&
+                         Number.isFinite(Number(value.replace(/,/g, ''))))) {
+                        return numericValue;
+                    }
+                }
+            }
+        }
+    }
+
+    for (const value of Object.values(source)) {
+        if (value !== null && typeof value === 'object') {
+            const nestedValue = this.findDashboardValue(value, keys);
+
+            if (nestedValue !== undefined) {
+                return nestedValue;
+            }
+        }
+    }
+
+    return undefined;
+}
+
+toNumber(value: any): number {
+    if (value === null || value === undefined || value === '') {
+        return 0;
+    }
+
+    if (typeof value === 'number') {
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    if (typeof value === 'string') {
+        const cleanedValue = value.replace(/,/g, '').trim();
+
+        if (!cleanedValue) {
+            return 0;
+        }
+
+        const parsedValue = Number(cleanedValue);
+
+        return Number.isFinite(parsedValue) ? parsedValue : 0;
+    }
+
+    return 0;
+}
 
     roundToTwo(value: any): number {
         return Number(this.toNumber(value).toFixed(2));

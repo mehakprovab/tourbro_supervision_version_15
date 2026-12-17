@@ -160,7 +160,8 @@ createActivityGroup() {
     title: ['', Validators.required],
     description: ['', Validators.required],
     image: ['', Validators.required],
-    activityId: ['']
+    activityId: [''],
+    isSaved: [false]
   });
 }
 
@@ -240,6 +241,10 @@ saveActivity(dayIndex: number) {
     .subscribe((res: any) => {
 
       if (res.statusCode === 200 || res.statusCode === 201) {
+        activitiesArray.controls.forEach((activity: any) => {
+          activity.get('isSaved').patchValue(true, { emitEvent: false });
+          activity.markAsPristine();
+        });
         this.swalService.alert.success('All activities saved successfully');
       }
 
@@ -300,6 +305,33 @@ inclusionSelection(checked: boolean, inclusion: string) {
     });
 
     return;
+  }
+
+  if (!this.inputFields.length) {
+    this.swalService.alert.error('Please add and save the tour itinerary before continuing');
+    return;
+  }
+
+  for (let dayIndex = 0; dayIndex < this.inputFields.length; dayIndex++) {
+    const dayGroup = this.inputFields.at(dayIndex);
+    const dayFields = ['visitedCity', 'programTitle', 'isHelicopter'];
+    const dayIsSaved = !!dayGroup.get('itineraryDayId').value &&
+      dayFields.every(field => dayGroup.get(field).pristine);
+
+    if (!dayIsSaved) {
+      this.swalService.alert.error(`Please save Day ${dayIndex + 1} before continuing`);
+      return;
+    }
+
+    const activities = dayGroup.get('activities') as FormArray;
+    const activitiesAreSaved = activities.length > 0 && activities.controls.every((activity: any) =>
+      activity.get('isSaved').value === true && activity.pristine
+    );
+
+    if (!activitiesAreSaved) {
+      this.swalService.alert.error(`Please save the activities for Day ${dayIndex + 1} before continuing`);
+      return;
+    }
   }
 
   const updatedData = this.inputFields.controls.map((dayGroup, index) => ({
@@ -384,7 +416,8 @@ preFillFormWithUpdateData(updateData: any) {
             title: [act.title || '', Validators.required],
             description: [act.description || ''],
             image: [act.image || '', Validators.required], // Store filename as string
-            activityId: [act.id || '']
+            activityId: [act.id || ''],
+            isSaved: [true]
           });
           
           activitiesArray.push(activityGroup);
@@ -435,6 +468,9 @@ saveDay(dayIndex: number) {
 
         // ✅ STORE ID
         dayGroup.get('itineraryDayId').patchValue(dayId);
+        ['visitedCity', 'programTitle', 'isHelicopter'].forEach(field => {
+          dayGroup.get(field).markAsPristine();
+        });
 
         this.swalService.alert.success('Day saved successfully');
       }
